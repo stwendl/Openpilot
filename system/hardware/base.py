@@ -13,12 +13,26 @@ class LPAError(RuntimeError):
 class LPAProfileNotFoundError(LPAError):
   pass
 
+COMMA_ICCID_PREFIXES = ('8985235',)
+
+
 @dataclass
 class Profile:
   iccid: str
   nickname: str
   enabled: bool
   provider: str
+
+  @property
+  def is_comma(self) -> bool:
+    return self.provider == 'Webbing' or any(self.iccid.startswith(p) for p in COMMA_ICCID_PREFIXES)
+
+  @property
+  def display_name(self) -> str:
+    if self.is_comma:
+      return "comma prime"
+    name = self.nickname or self.provider or self.iccid[:12]
+    return f"{name} (...{self.iccid[-4:]})"
 
 @dataclass
 class ThermalZone:
@@ -99,7 +113,7 @@ class LPABase(ABC):
     pass
 
   def is_comma_profile(self, iccid: str) -> bool:
-    return any(iccid.startswith(prefix) for prefix in ('8985235',))
+    return any(iccid.startswith(prefix) for prefix in COMMA_ICCID_PREFIXES)
 
 class HardwareBase(ABC):
   @staticmethod
