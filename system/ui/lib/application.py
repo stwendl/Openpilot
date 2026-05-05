@@ -602,6 +602,7 @@ class GuiApplication:
           yield False
           continue
 
+        draw_start = time.monotonic()
         if self._render_texture:
           rl.begin_texture_mode(self._render_texture)
           rl.clear_background(rl.BLACK)
@@ -621,7 +622,9 @@ class GuiApplication:
         for widget in self._nav_stack[-self._nav_stack_widgets_to_render:]:
           widget.render(rl.Rectangle(0, 0, self.width, self.height))
 
-        yield True
+        frame_time = rl.get_frame_time() # from previous tick
+        draw_time_ms = (time.monotonic() - draw_start) * 1000
+        yield True, frame_time, draw_time_ms
 
         if self._scale != 1.0:
           rl.rl_pop_matrix()
